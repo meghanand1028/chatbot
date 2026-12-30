@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" data-mood="funny">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoodBot — Personality AI Chat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Chatbot settings">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">M</div>
+        <div class="brand-text">
+          <h1>MoodBot</h1>
+          <span class="brand-sub" id="modelBadge">Groq · gpt-oss-120b</span>
+        </div>
+        <button
+          class="icon-btn sidebar-close"
+          id="closeSidebarBtn"
+          type="button"
+          aria-label="Close sidebar"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <section class="sidebar-section">
+        <div class="section-label">Personality</div>
+        <div class="mood-list" role="radiogroup" aria-label="Choose AI personality">
+          <button
+            class="mood-card"
+            type="button"
+            role="radio"
+            aria-checked="false"
+            data-mood-option="angry"
+          >
+            <span class="mood-emoji" aria-hidden="true">😠</span>
+            <span class="mood-info">
+              <span class="mood-name">Angry</span>
+              <span class="mood-desc">Aggressive &amp; impatient</span>
+            </span>
+            <span class="mood-dot" aria-hidden="true"></span>
+          </button>
+
+          <button
+            class="mood-card active"
+            type="button"
+            role="radio"
+            aria-checked="true"
+            data-mood-option="funny"
+          >
+            <span class="mood-emoji" aria-hidden="true">😂</span>
+            <span class="mood-info">
+              <span class="mood-name">Funny</span>
+              <span class="mood-desc">Humor &amp; sharp jokes</span>
+            </span>
+            <span class="mood-dot" aria-hidden="true"></span>
+          </button>
+
+          <button
+            class="mood-card"
+            type="button"
+            role="radio"
+            aria-checked="false"
+            data-mood-option="sad"
+          >
+            <span class="mood-emoji" aria-hidden="true">😢</span>
+            <span class="mood-info">
+              <span class="mood-name">Sad</span>
+              <span class="mood-desc">Emotional &amp; dramatic</span>
+            </span>
+            <span class="mood-dot" aria-hidden="true"></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="sidebar-section">
+        <div class="slider-header">
+          <label class="section-label" for="temperatureSlider">Creativity</label>
+          <span class="slider-value" id="temperatureValue">0.9</span>
+        </div>
+        <input
+          type="range"
+          id="temperatureSlider"
+          min="0.1"
+          max="1.5"
+          step="0.1"
+          value="0.9"
+          aria-label="Model temperature"
+        />
+        <div class="slider-ticks">
+          <span>Focused</span>
+          <span>Wild</span>
+        </div>
+      </section>
+
+      <div class="sidebar-footer">
+        <div class="status-row" id="statusRow">
+          <span class="status-indicator" id="statusIndicator"></span>
+          <span class="status-text" id="statusText">Checking API…</span>
+        </div>
+        <button class="secondary-btn" id="newChatSidebarBtn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          Clear conversation
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main chat area -->
+    <main class="chat-stage">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            class="icon-btn menu-btn"
+            id="openSidebarBtn"
+            type="button"
+            aria-label="Open settings menu"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="active-mood-avatar" id="headerAvatar" aria-hidden="true">😂</div>
+          <div class="topbar-meta">
+            <div class="topbar-title-row">
+              <h2 id="headerTitle">Funny Mode</h2>
+              <span class="mood-pill" id="headerPill">Active</span>
+            </div>
+            <p class="topbar-tagline" id="headerTagline">Quick-witted, sarcastic, and always looking for the punchline.</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button
+            class="icon-btn"
+            id="clearChatBtn"
+            type="button"
+            title="Clear conversation"
+            aria-label="Clear conversation"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="messages-viewport" id="messagesViewport" aria-live="polite">
+        <div class="messages-container" id="messagesContainer">
+          <!-- Welcome screen or messages injected by script.js -->
+        </div>
+      </section>
+
+      <footer class="composer-wrap">
+        <form class="composer" id="chatForm">
+          <textarea
+            id="messageInput"
+            rows="1"
+            maxlength="2000"
+            placeholder="Say something to Funny MoodBot…"
+            aria-label="Message input"
+          ></textarea>
+          <button
+            class="send-btn"
+            id="sendBtn"
+            type="submit"
+            aria-label="Send message"
+            disabled
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </form>
+        <p class="composer-hint">
+          Press <kbd>Enter</kbd> to send · <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line · Switch personalities anytime
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

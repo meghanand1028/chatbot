@@ -2,6 +2,14 @@
 
 A mood-driven AI chatbot built with **LangChain**, **Groq**, **Flask**, and **vanilla HTML/CSS/JS**. Switch between three distinct personalities — **Angry**, **Funny**, and **Sad** — through either an interactive web interface or the original terminal script.
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-46E3B7?style=for-the-badge&logo=render&logoColor=111111)](https://moodbot-chatbot-wwzd.onrender.com)
+
+### Live Demo
+
+Try it live here: **[https://moodbot-chatbot-wwzd.onrender.com](https://moodbot-chatbot-wwzd.onrender.com)**
+
+> *Note: Hosted on Render's free tier — the first request after a period of inactivity may take 30–60 seconds while the server wakes up.*
+
 ---
 
 ## Features
@@ -47,10 +55,11 @@ Building MoodBot helped me understand how prompting works in practice when worki
 
 ## Tech Stack
 
-- **Backend:** Python 3.11, Flask
+- **Backend:** Python 3.11, Flask, Gunicorn
 - **LLM Integration:** LangChain (`langchain-core`, `langchain-groq`), Groq (`openai/gpt-oss-120b`)
 - **Frontend:** HTML5, CSS3, Vanilla JavaScript
 - **Configuration:** `python-dotenv`
+- **Deployment:** Render
 
 ---
 
@@ -171,6 +180,17 @@ python chatbot.py
 | `/` | `GET` | Serves the web chat interface |
 | `/api/health` | `GET` | Returns server status, active model, moods, and whether `GROQ_API_KEY` is configured |
 | `/api/chat` | `POST` | Accepts `{ mood, temperature, messages }` and returns `{ reply, mood, model }` |
+
+---
+
+## Deployment
+
+MoodBot is deployed on **[Render](https://render.com/)** as a Python Web Service:
+
+- **Live URL:** [https://moodbot-chatbot-wwzd.onrender.com](https://moodbot-chatbot-wwzd.onrender.com)
+- **Build Command:** `pip install -r requirements.txt`
+- **Start Command:** `gunicorn app:app`
+- **Environment Variable:** `GROQ_API_KEY` (configured securely in the Render dashboard)
 
 ---
 

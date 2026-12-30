@@ -28,22 +28,54 @@ Try it live here: **[https://moodbot-chatbot-wwzd.onrender.com](https://moodbot-
 Building MoodBot helped me understand how prompting works in practice when working with Large Language Models (LLMs):
 
 ### 1. Simple Prompt vs. System + User Prompt
-- **Simple Prompt:** Sending a standalone user message directly to the model gives a general, neutral answer with little control over tone or role.
-  ```python
-  # Simple prompt (no explicit persona or behavioral rules)
-  response = model.invoke("Tell me why Mondays are tough.")
-  ```
-- **System + User Prompt:** Separating instructions into roles gives precise control over *how* the model responds versus *what* it responds to:
-  - **`SystemMessage`** defines the AI's role, personality, and tone (e.g., aggressive & impatient, humorous, or emotional).
-  - **`HumanMessage`** carries the user's actual question or input.
-  - **`AIMessage`** stores previous bot replies so the model remembers the conversation flow.
-  ```python
-  messages = [
-      SystemMessage(content="You are a very funny AI agent. You respond with humor and jokes."),
-      HumanMessage(content="Tell me why Mondays are tough.")
-  ]
-  response = model.invoke(messages)
-  ```
+
+#### What is a Simple Prompt?
+A **simple prompt** sends only a plain question or instruction directly to the AI model, with no role or personality rules attached. The model replies in its default, neutral, assistant-style tone.
+
+**Example:**
+```python
+# Simple prompt — only the user's question
+response = model.invoke("Why is Monday so hard?")
+print(response.content)
+```
+**Typical Output (Neutral):**
+> *"Mondays often feel hard because you are transitioning back from the relaxation of the weekend to a structured work or school routine."*
+
+---
+
+#### What is a System + User Prompt?
+A **system + user prompt** splits the request into distinct message roles so you control **how** the AI behaves separately from **what** the user asks:
+
+- **`SystemMessage`** — Sets the AI's role, personality, tone, and rules (hidden instruction).
+- **`HumanMessage`** — Contains the user's actual question or message.
+- **`AIMessage`** — Stores previous replies so the AI remembers the conversation context.
+
+**Example (using LangChain):**
+```python
+from langchain_core.messages import SystemMessage, HumanMessage
+
+messages = [
+    SystemMessage(content="You are a very funny AI agent. You respond with humor and jokes."),
+    HumanMessage(content="Why is Monday so hard?")
+]
+response = model.invoke(messages)
+print(response.content)
+```
+**Example Outputs with the Same User Question (`"Why is Monday so hard?"`):**
+- **Funny `SystemMessage`:** *"Because Monday is basically the hangover you get from having too much fun on the weekend—except coffee barely fixes it!"*
+- **Angry `SystemMessage`:** *"Because you stay up all Sunday night complaining instead of going to sleep! Stop whining and get to work!"*
+- **Sad `SystemMessage`:** *"Sigh… because happiness always leaves too soon, and Monday is just there to remind us that the weekend is gone forever…"*
+
+---
+
+#### Direct Comparison: Simple Prompt vs. System + User Prompt
+
+| Aspect | Simple Prompt | System + User Prompt |
+| --- | --- | --- |
+| **Structure** | Single text string / user query only | Separate `SystemMessage` + `HumanMessage` (+ `AIMessage` history) |
+| **Control over tone & role** | Low — model uses default neutral style | High — strictly follows your assigned personality and rules |
+| **Consistency** | Tone can drift across replies | Stays in character throughout the conversation |
+| **Best for** | Quick one-off questions & general answers | Chatbots, assistants, tutors, roleplay, and branded AI apps |
 
 ### 2. Other Key Takeaways
 - **Temperature & Creativity:** Adjusting `temperature` (set to `0.9` by default) noticeably changes response variety — lower values stay predictable and concise, while higher values produce funnier, more dramatic, or bolder replies.
